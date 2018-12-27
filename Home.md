@@ -19,4 +19,5 @@ See the [Go Doc](http://godoc.org/github.com/goki/pi) for API docs.
 **Languages:**
 * [[FileState]] -- master state record for a given file
 * [[Langs]] -- general language support
+* [[Cache]] -- how parse state is cached
 * [[Go]] -- details about Go-specific processing
