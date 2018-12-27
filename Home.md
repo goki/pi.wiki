@@ -9,6 +9,9 @@ See the [Go Doc](http://godoc.org/github.com/goki/pi) for API docs.
 **Lexing:**
 * [[Lexer Rules]] -- how lexer rules work
 
+**PassTwo:**
+* [[PassTwo]] -- second pass that does [[Nesting Depth]] computation, and [[EOS Detection]]
+
 **Parsing:**
 * [[Parser Rules]] -- how parser rules work
 * [[Parser Actions]] -- actions that can be performed for rules
