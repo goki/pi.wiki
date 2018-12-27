@@ -5,7 +5,11 @@ The `.pig` grammar output file summarizes all the parser rules for a given langu
 The core of each Rule is the `Rule` field, which is a sequence of space-separated elements, that are either names of other rules or literal tokens to match.  The essential idea is that you are specifying the sequence of input that this rule matches.  Here are the special syntax rules for this field.  You can also look at the `Rules` field to see the compiled version of the Rule field to verify it got everything right.
 
 * Tokens must be surrounded by regular single quotes `' '`.  Keywords are: `'key:keyword'`.
-* All tokens are matched at the same nesting depth as the start of the scope of this rule, unless they have a +D relative depth value differential before the token.
+* All tokens are matched at the same nesting depth as the start of the scope of this rule, unless they have a +D relative depth value differential before the token.  This means that the following `Block` definition will only match brackets at the same level of nesting depth, with this rule -- this is essential for getting the *correct* matching bracket among the many typically possible (and that happens very quickly due to the precomputed and optimized nesting depth computation done in [[PassTwo]]):
+```
+'{' ?StmtList '}' 'EOS'
+```
+
 * `@` prefix for a sub-rule to require that rule to match -- by default explicit tokens are used if available, and then only the first sub-rule failing that.
 * `?` prefix for optional sub-rule -- not used for matching but if rest of rule matches and is executed, then it checks to see if that sub-rule matches and uses it if so. 
 * `!` by itself (not as a prefix) to define start of an exclusionary rule -- doesn't match when those rule elements DO match.
