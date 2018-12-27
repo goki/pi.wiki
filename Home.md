@@ -1,4 +1,4 @@
-Welcome to the GoPi wiki!
+**Welcome to the GoPi wiki!**
 
 This wiki contains docs for using the GoPi Interactive Parser and applying it to new languages.
 
