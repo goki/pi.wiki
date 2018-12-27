@@ -1,4 +1,4 @@
-Welcome to the GoPi wiki!
+# Welcome to the GoPi wiki!
 
 This wiki contains docs for using the GoPi Interactive Parser and applying it to new languages.
 
@@ -6,9 +6,11 @@ The [README](https://github.com/goki/pi/blob/master/README.md) file provides an 
 
 # Lexing:
 
+* [[Lexer Rules]] -- how lexer rules work
+
 # Parsing
 
-* [[Parser Rules]] -- how rules work
+* [[Parser Rules]] -- how parser rules work
 * [[Parser Actions]] -- actions that can be performed for rules
 * [[Parser Ast]] -- Abstract Syntax Tree output
 * [[Parser Symbols]] -- Symbol maps output
@@ -16,5 +18,6 @@ The [README](https://github.com/goki/pi/blob/master/README.md) file provides an 
 
 # Languages
 
+* [[FileState]] -- master state record for a given file
 * [[Langs]] -- general language support
 * [[Go]] -- details about Go-specific processing
