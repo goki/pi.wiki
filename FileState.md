@@ -6,3 +6,4 @@ Separate State structs are maintained for each stage (Lexing, PassTwo, Parsing) 
 
 The Src lex.File field maintains all the info about the source file, and the basic tokenized version of the source produced initially by lexing and updated by the remaining passes.  It has everything that is maintained at a line-by-line level.
 
+GoPi is organized so that Lexing and Parsing are each independent and self-contained, using their own specific State structures.  Each of those States has a pointer to the overall Src struct.  This may make things somewhat confusing with the redundancy and indirection to the same Src, but the advantages of having separate `lex` and `parse` packages is useful and makes those usable in other contexts.
