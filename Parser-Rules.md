@@ -2,6 +2,8 @@ See the `cmd/pie` graphical editor and existing example Pie project in `langs/go
 
 The `.pig` grammar output file summarizes all the parser rules for a given language, and is the best way to get an overview of the overall structure.  It isn't quite in standard BNF but more a JSON-esque version thereof.
 
+# Rule syntax
+
 The core of each Rule is the `Rule` field, which is a sequence of space-separated elements, that are either names of other rules or literal tokens to match.  The essential idea is that you are specifying the sequence of input that this rule matches.  Here are the special syntax rules for this field.  You can also look at the `Rules` field to see the compiled version of the Rule field to verify it got everything right.
 
 * Tokens must be surrounded by regular single quotes `' '`.  Keywords are: `'key:keyword'`.
@@ -14,6 +16,8 @@ The core of each Rule is the `Rule` field, which is a sequence of space-separate
 * `?` prefix for optional sub-rule -- not used for matching but if rest of rule matches and is executed, then it checks to see if that sub-rule matches and uses it if so. 
 * `!` by itself (not as a prefix) to define start of an exclusionary rule -- doesn't match when those rule elements DO match.
 * `:` prefix for a special group node that matches a single token at start of scope, and then defers to the child rules to perform full match -- this is used for FirstTokMap when there are multiple versions of a given keyword rule.
+
+# Rule rules
 
 Each Rule name must be unique throughout entire grammar.  There is a global RuleMap that has all the rule names that is used for quick lookup.  Any rule can refer to any other rule, including children etc.
 
@@ -40,3 +44,11 @@ A large amount of work is done by the `ExprRules`, which handle any kind of expr
 ```
 
 * Overall, the key to getting all this working correctly is to ensure that each rule has a unique set of concrete *tokens* that distinguish this rule from any others.  Because rules are tested in order, you can put more specific rules first, so the more general case rule will only run if the special case didn't match.  All the different possible options for a given level of expression should be available within the children at a given level (or referred off to another such group using a simple alias).
+
+# Debugging: Trace
+
+The `Trace` settings for the parser provide the most useful form of debugging info for figuring out why a rule is not firing when it should, or firing when it shouldn't..  In the Pie editor, just click the `Edit Trace` button on the toolbar and select the steps you want to get info about.  The `NoMatch` case generates a lot of output so it is often better combined with a filter in the `Rules` field which selects a subset of (space separated) rules to report trace info on.  You should generally be able to narrow it down to a few relevant rules and enter their names to get more useful output.
+
+The trace results are shown in the `Output` tab.
+
+
