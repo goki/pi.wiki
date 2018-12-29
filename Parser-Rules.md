@@ -16,12 +16,13 @@ The core of each Rule is the `Rule` field, which is a sequence of space-separate
 * `?` prefix for optional sub-rule -- not used for matching but if rest of rule matches and is executed, then it checks to see if that sub-rule matches and uses it if so. 
 * `!` by itself (not as a prefix) to define start of an exclusionary rule -- doesn't match when those rule elements DO match.
 * `:` prefix for a special group node that matches a single token at start of scope, and then defers to the child rules to perform full match -- this is used for FirstTokMap when there are multiple versions of a given keyword rule.
+* `-` prefix for tokens anchored by the end (next token) instead of the previous one -- typically just for token prior to 'EOS' but also a block of tokens that need to go backward in the middle of a sequence to avoid ambiguity can be marked with -.
 
 # Rule rules
 
 Each Rule name must be unique throughout entire grammar.  There is a global RuleMap that has all the rule names that is used for quick lookup.  Any rule can refer to any other rule, including children etc.
 
-Rules with Children just iterate over the children and attempt to match any of them, *in order*.  Except for one special case, a rule should *either* have Children *or* a specific `Rule` it matches, but not both.
+Rules with Children (i.e., `Group` rules) just iterate over the children and attempt to match any of them, *in order*.  Except for one special case (the `:` prefix for FirstTokMap), a rule should *either* have Children *or* a specific `Rule` it matches, but not both.
 
 To keep things better organized, we use top-level groups such as `TypeRules` `FuncRules` etc to organize all the rules relevant to a given category.  These top-level groups are never used in other rules, and would be nonsensical.
 
@@ -51,4 +52,33 @@ The `Trace` settings for the parser provide the most useful form of debugging in
 
 The trace results are shown in the `Output` tab.
 
+# Optimization
+
+## OptTokMap
+
+Use the `OptTokMap` flag to create a map of all the tokens within the current scope, for faster rejection of non-matching items.  Typically this is set for the `Expr`, `ExprList` and `Type` rules, which are where the bulk of the parsing time and "entropy" are (i.e., the highest uncertainty about what kind of tokens might appear next).
+
+## FirstTokMap
+
+Use `FirstTokMap` on a Group rule (i.e., a rule with children) for cases where the children each have distinctive *starting* tokens -- in this case, the Group can read the next token, and do a quick map-lookup to select the rule with that starting token.  If there are multiple child rules with the same starting token, you need to put those in a sub-group with a rule that just has the starting token using the `:` prefix at start -- this is a special kind of group just for this case to allow that token match and then the group selects which of those child rules within it match.
+
+This makes a *big* difference in performance (100's of msec on big files) -- see the Go `UnaryExpr`, `PrimaryExpr` and `LiteralType` and `Stmt` rules for examples.
+
+# Special Cases
+
+## End brackets on blocks
+
+For rules that match large blocks of code surrounded by `{ }`, with an `EOS` at the end, you can specify a minus sign for the final bracket: `-'}' 'EOS'` which will then anchor the match of that bracket to be just before that final EOS -- EOS finding is highly optimized by depth etc, and so this makes finding that final bracket much faster.  Typically this actually doesn't run very often and makes little difference in overall performance but it feels better to be more efficient ;)
+
+## Anchored from previous ambiguity resolution
+
+Some expressions are mis-parsed if read in a strictly forward manner (as is the default) -- for example:
+
+```Go
+switch apv := aps.Value.(type) {
+```
+
+The `.(type)` expression is key to disambiguating this from other kinds of "path" expressions that are not type-switches, but if it reads it forward, it is difficult to get that match to work properly -- it works great however if you anchor the match on that `{` and then match backward from there for the `type` keyword etc.
+
+This can be achieved by marking a block of tokens all with `-` prefixes and it will re-order the processing of those and anchor them "from next" instead of "from previous".  See the Go `SwitchTypeName` and `SwitchTypeAnon` rules.
 
