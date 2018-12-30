@@ -82,3 +82,26 @@ The `.(type)` expression is key to disambiguating this from other kinds of "path
 
 This can be achieved by marking a block of tokens all with `-` prefixes and it will re-order the processing of those and anchor them "from next" instead of "from previous".  See the Go `SwitchTypeName` and `SwitchTypeAnon` rules.
 
+## Exclusionary rules
+
+Before figuring out a better solution, there was a basic confusion about the pointer vs. multiplication meaning of * that seemed fundamentally ambiguous, without knowing what is a type name vs. a var name etc:
+
+```Go
+var SliceAry = [2]*Rule{} // an empty array of *Rule pointers
+var MultSlice = p[2]*Rule // multiplication of element times variable
+```
+
+In an attempt to disambiguate this, we put an exclusionary condition on the `MultExpr` rule:
+
+```
+-Expr '*' Expr ! ?'key:map' '[' ? ']' '*' 'Name' ?'.' ?'Name'
+```
+
+Where everything after the `!` is used to exclude the multiplication operator, which has to come first in the parsing by virtue of it needing to organize the expression into larger top-down chunks, relative to the unary * interpretation.  The exclusion rule works by aligning the '*' in the exclusion condition with the '*' in the main rule, and then going forward from that point and then backward -- if everything matches (that is not optional) then it is excluded.
+
+While this was not useful in the end for this problem, it may yet prove handy.  Btw, standard Unary * works because the binary interpretation does not match when * is preceded by another operator, which is typically the case for ambiguous binary operator / unary cases.
+
+We ended up solving the above ambiguity by adding a `var` decl case that first checks for CompositeLit expression before falling back on generic Expr -- this gives that a special precedence for this case while allowing regular binary * to operate otherwise for generic expressions.
+
+
+
