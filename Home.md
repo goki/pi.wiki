@@ -6,6 +6,8 @@ The [README](https://github.com/goki/pi/blob/master/README.md) file provides an 
 
 See the [Go Doc](http://godoc.org/github.com/goki/pi) for API docs.
 
+Status: as of 1/2019, it is fully functional for parsing Go and supporting all the [Gide](https://github.com/goki/gide) completion and other functionality that depends on parsing.  It has a few remaining issues with some very low-frequency expressions (see end of README), but is plenty robust for IDE-level usage.
+
 **Lexing:**
 * [[Lexer Rules]] -- how lexer rules work
 
